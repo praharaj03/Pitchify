@@ -3,14 +3,30 @@ import StartupCard from "@/components/StartupCard";
 import { getStartups } from "@/lib/startups";
 import Link from "next/link";
 import { ArrowUpRight, Lightbulb, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { absoluteUrl, normalizeSearchQuery, pageMetadata, siteDescription, siteTitle } from "@/lib/seo";
 
 const categories = ["All", "AI & ML", "Climate", "Health", "Fintech", "Productivity", "Education"];
 
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ query?: string | string[] }> }): Promise<Metadata> {
+  const query = normalizeSearchQuery((await searchParams).query);
+  return pageMetadata({
+    title: query ? `Search startup pitches: ${query}` : siteTitle,
+    description: query ? `Explore startup pitches matching ${query} on Pitchify.` : siteDescription,
+    path: query ? `/?query=${encodeURIComponent(query)}` : "/",
+    noIndex: Boolean(query),
+  });
+}
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ query?: string | string[] }> }) {
-  const rawQuery = (await searchParams).query;
-  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.trim().slice(0, 100) || "";
+  const query = normalizeSearchQuery((await searchParams).query);
   const { posts, demo } = await getStartups(query);
   return <>
+    {!query ? <JsonLd data={{ "@context": "https://schema.org", "@graph": [
+      { "@type": "WebSite", "@id": absoluteUrl("/#website"), name: "Pitchify", url: absoluteUrl("/"), description: siteDescription, inLanguage: "en" },
+      { "@type": "CollectionPage", "@id": absoluteUrl("/#directory"), name: "Startup ideas and founder pitches", url: absoluteUrl("/"), isPartOf: { "@id": absoluteUrl("/#website") }, ...(!demo && posts.length ? { mainEntity: { "@type": "ItemList", itemListElement: posts.map((post, index) => ({ "@type": "ListItem", position: index + 1, name: post.title, url: absoluteUrl(`/startup/${encodeURIComponent(post._id)}`) })) } } : {}) },
+    ] }} /> : null}
     <section className="pink_container relative overflow-hidden !min-h-[490px]">
       <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/50 bg-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-[.14em] text-white"><Sparkles className="size-3.5" aria-hidden="true" />Big ideas start with a little courage</div>
       <h1 className="heading">Small beginnings.<br />Big possibilities.</h1>

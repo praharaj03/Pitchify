@@ -74,6 +74,19 @@ npm start
 
 Do not run `next dev`, `next build`, or `next start` concurrently against the same `.next` folder. For a self-hosted deployment, keep the application running behind an HTTPS reverse proxy and provide the same environment variables to the Node process.
 
+## Search and social previews
+
+The public production origins are configured in `.env.production` as `SITE_URL=https://pitchify-one.vercel.app` and `AUTH_URL=https://pitchify-one.vercel.app`. This file contains public URLs only. To use another domain, update these values or set them in Vercel → Project → Settings → Environment Variables → Production, then redeploy. Vercel's environment values take precedence. When `SITE_URL` is empty, SEO URLs use `AUTH_URL`, then Vercel's production project domain. Development and Vercel preview deployments are marked `noindex`.
+
+- Public pages have canonical URLs, descriptive titles, Open Graph metadata, and Twitter cards.
+- `/opengraph-image` provides a branded 1200×630 PNG for social sharing.
+- `/sitemap.xml` lists the homepage, published pitches, and their founders. It excludes demo content, search results, Studio, and private routes. It is generated on demand from published Sanity content, so CI builds do not need live data.
+- `/robots.txt` advertises the sitemap only for the configured public production site.
+- Demo pages and search results use `noindex, follow`. Studio, auth/API routes, and pitch creation also carry `noindex` headers. Demo pages remain crawlable so search engines can read their `noindex` directives, following [Google's indexing guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing).
+- Real directory, pitch, and founder pages include JSON-LD structured data. Fictional demos are not marked up as real businesses or people. User-supplied text is escaped before being embedded in JSON-LD.
+
+After publishing, submit `https://YOUR_DOMAIN/sitemap.xml` in [Google Search Console](https://search.google.com/search-console) and inspect the homepage and a real pitch URL. Deployment and domain verification are required before indexing can be checked on the public web.
+
 ## Optional Sentry monitoring
 
 Set `NEXT_PUBLIC_SENTRY_DSN` to your own Sentry project's DSN to enable reporting. Leave it empty to disable Sentry. Source-map uploads additionally need `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN` during builds. Tokens remain server-only; the DSN is public configuration.

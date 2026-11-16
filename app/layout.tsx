@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { pageMetadata, siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 
 const workSans = localFont({
   src: [
@@ -50,10 +51,12 @@ const workSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Pitchify — Big ideas start here", template: "%s | Pitchify" },
-  description: "Share your startup pitch, discover ambitious founders, and find your next big inspiration. A home for ideas worth building.",
+  ...pageMetadata({ title: siteTitle, description: siteDescription, path: "/" }),
+  metadataBase: siteUrl,
+  title: { default: siteTitle, template: "%s | Pitchify" },
   applicationName: "Pitchify",
-  openGraph: { title: "Pitchify — Big ideas start here", description: "A home for your next big idea. Discover startups and share what you're building.", type: "website" },
+  category: "technology",
+  referrer: "strict-origin-when-cross-origin",
 };
 
 export default function RootLayout({

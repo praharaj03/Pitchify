@@ -22,10 +22,10 @@ export const getStartup = cache(async (id: string): Promise<StartupDetails | nul
   return demo ?? client.fetch(STARTUP_BY_ID_QUERY, { id });
 });
 
-export async function getAuthor(id: string): Promise<AuthorProfile | null> {
+export const getAuthor = cache(async (id: string): Promise<AuthorProfile | null> => {
   const demo = demosEnabled ? getDemoAuthor(id) : undefined;
   return demo ?? client.fetch(AUTHOR_BY_ID_QUERY, { id });
-}
+});
 
 export async function getAuthorStartups(id: string): Promise<StartupSummary[]> {
   if (demosEnabled && getDemoAuthor(id)) return demoStartups.filter((post) => post.author?._id === id);

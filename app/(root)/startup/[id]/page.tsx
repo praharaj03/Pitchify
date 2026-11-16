@@ -10,12 +10,15 @@ import StartupCard from "@/components/StartupCard";
 import { getEditorPicks, getStartup } from "@/lib/startups";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { absoluteUrl, breadcrumbs, pageMetadata } from "@/lib/seo";
 
 const md = markdownit({ html: false, linkify: true });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const post = await getStartup((await params).id);
-  return { title: post?.title || "Pitch not found", description: post?.description || "Explore startup pitches on Pitchify." };
+  const { id } = await params;
+  const post = await getStartup(id);
+  return pageMetadata({ title: post?.title || "Pitch not found", description: post?.description || "Explore startup pitches on Pitchify.", path: `/startup/${encodeURIComponent(id)}`, image: post?.image, noIndex: !post || Boolean(post.demo) });
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -24,6 +27,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!post) notFound();
   const editorPosts = await getEditorPicks(id);
   return <>
+    {!post.demo ? <JsonLd data={{ "@context": "https://schema.org", "@graph": [
+      { "@type": "CreativeWork", "@id": absoluteUrl(`/startup/${encodeURIComponent(id)}#pitch`), name: post.title || "Startup pitch", description: post.description, url: absoluteUrl(`/startup/${encodeURIComponent(id)}`), mainEntityOfPage: absoluteUrl(`/startup/${encodeURIComponent(id)}`), dateCreated: post._createdAt, inLanguage: "en", ...(post.category ? { about: { "@type": "Thing", name: post.category } } : {}), ...(post.author?._id ? { author: { "@type": "Person", name: post.author.name || "Founder", url: absoluteUrl(`/user/${encodeURIComponent(post.author._id)}`) } } : {}) },
+      breadcrumbs([{ name: "Pitchify", path: "/" }, { name: post.title || "Startup pitch", path: `/startup/${encodeURIComponent(id)}` }]),
+    ] }} /> : null}
     <section className="pink_container !min-h-[280px]"><p className="tag">{post.demo ? "Demo pitch · Fictional concept" : formatDate(post._createdAt)}</p><h1 className="heading">{post.title}</h1><p className="sub-heading !max-w-3xl !text-base">{post.description}</p></section>
     <section className="section_container">
       <Link href="/#discover" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold"><ArrowLeft className="size-4" aria-hidden="true" />Back to ideas</Link>

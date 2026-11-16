@@ -1,6 +1,13 @@
 import StartupForm from "@/components/StartupForm";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Share Your Startup Pitch",
+  robots: { index: false, follow: false },
+  alternates: { canonical: "/startup/create" },
+};
 
 const Page = async () => {
   const session = await auth();
