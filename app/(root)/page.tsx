@@ -6,8 +6,9 @@ import { ArrowUpRight, Lightbulb, Sparkles } from "lucide-react";
 
 const categories = ["All", "AI & ML", "Climate", "Health", "Fintech", "Productivity", "Education"];
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ query?: string }> }) {
-  const query = (await searchParams).query?.trim().slice(0, 100) || "";
+export default async function Home({ searchParams }: { searchParams: Promise<{ query?: string | string[] }> }) {
+  const rawQuery = (await searchParams).query;
+  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.trim().slice(0, 100) || "";
   const { posts, demo } = await getStartups(query);
   return <>
     <section className="pink_container relative overflow-hidden !min-h-[490px]">

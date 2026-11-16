@@ -9,5 +9,5 @@ test("pitch validation trims submitted text and accepts valid data", () => {
 });
 
 test("pitch validation rejects missing, oversized, and non-HTTPS inputs", () => {
-  for (const overrides of [{ title: " " }, { category: "x" }, { description: "short" }, { pitch: "x".repeat(20001) }, { link: "javascript:alert(1)" }, { link: "http://127.0.0.1/image" }, { title: null }]) assert.equal(formSchema.safeParse({ ...valid, ...overrides }).success, false);
+  for (const overrides of [{ title: " " }, { category: "x" }, { description: "short" }, { pitch: "x".repeat(20001) }, { link: "not-a-url" }, { link: "" }, { link: "javascript:alert(1)" }, { link: "http://127.0.0.1/image" }, { title: null }]) assert.equal(formSchema.safeParse({ ...valid, ...overrides }).success, false);
 });

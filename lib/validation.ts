@@ -6,7 +6,8 @@ export const formSchema = z.object({
   category: z.string().trim().min(3).max(20),
   link: z
     .string()
+    .trim()
     .url()
-    .refine((url) => new URL(url).protocol === "https:", "Use an HTTPS image URL"),
+    .refine((url) => /^https:\/\//i.test(url), "Use an HTTPS image URL"),
   pitch: z.string().trim().min(10).max(20000),
 });
