@@ -2,11 +2,11 @@
 
 A startup pitch directory for founders, makers, and curious people. Share an idea, explore pitches by category, and discover the people building them.
 
-Built with Next.js 16, React 19, TypeScript, Tailwind CSS, Auth.js, and Sanity. The embedded content studio is available at `/studio`.
+Built with Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, Auth.js, and Sanity. The embedded content studio is available at `/studio`.
 
 ## Local setup
 
-Use Node.js 22.12 or newer in the Node 22 line. `.nvmrc` selects Node 22.
+Use Node.js 26 and npm 12.2.2. `.nvmrc` selects Node 26. Current Node 22 (22.22.2+) and Node 24 (24.15+) are also supported by the package engines.
 
 ```sh
 npm ci
@@ -56,7 +56,7 @@ Publish your first real pitch and the homepage uses your real content instead. S
 
 The app runs on Vercel or any supported Node.js host. No experimental rendering flags are needed.
 
-1. Import this GitHub repository into Vercel as a Next.js project. Set Node.js to **22.x** and keep the repository root as the project root.
+1. Import this GitHub repository into Vercel as a Next.js project. Set Node.js to **26.x** and keep the repository root as the project root.
 2. Add the required environment variables above in Vercel's project settings. Use separate production credentials and a new `AUTH_SECRET` for production. Never commit `.env.local`.
 3. Reserve the final production URL, such as `https://pitchify.example.com` or your project's `vercel.app` domain. Create a separate GitHub OAuth application with that homepage and `https://YOUR_DOMAIN/api/auth/callback/github` as its exact redirect URI.
 4. Set `AUTH_URL=https://YOUR_DOMAIN` in the production environment. Add the same origin to Sanity's CORS settings with credentials enabled for Studio.
@@ -97,14 +97,18 @@ Set `NEXT_PUBLIC_SENTRY_DSN` to your own Sentry project's DSN to enable reportin
 npm run typegen    # Extract schemas and generate types for the app's GROQ queries
 npm run typecheck # Check TypeScript
 npm run lint      # ESLint, with no warnings allowed
-npm test          # Search, validation, demo relationships, and OAuth regression tests
+npm test          # Search, validation, demo relationships, OAuth, and SEO regression tests
 npm run check     # TypeScript, ESLint, and regression tests
 npm run build     # Production compilation and route generation
 ```
 
-GitHub Actions runs the checks and production build on pushes to `main` and pull requests. CI uses a valid-shaped placeholder Sanity project ID for build-only configuration; it never receives production credentials or changes live data. Runtime integration checks must use the configured deployment.
+GitHub Actions runs the checks and production build on Node 22 and 26 for pushes to `main` and pull requests. CI uses a valid-shaped placeholder Sanity project ID for build-only configuration; it never receives production credentials or changes live data. Runtime integration checks must use the configured deployment.
 
 Generated Sanity types are committed. Run `npm run typegen` after changing schemas or GROQ queries; starting the app does not need the Sanity CLI or your CLI login. Targeted dependency overrides keep CLI and CSS parser dependencies on patched releases.
+
+Direct package versions are pinned for reproducible installs. Auth.js follows the current v5 beta channel used by this application's authentication API. TypeScript 7 provides `tsc`; the official `@typescript/typescript6` compatibility package is installed under the `typescript` alias for ESLint and tooling that needs the compiler API, following [Microsoft's side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60). Tailwind theme tokens and utilities live in `app/globals.css`, with `@tailwindcss/postcss` and `tw-animate-css` replacing the v3 configuration and animation plugin.
+
+Next.js 16.4's lint configuration includes an ESLint 10 compatibility layer. Scoped overrides align legacy plugins' older peer ranges with that verified integration and keep the TypeScript parser on a patched glob matcher.
 
 ## Content and security
 

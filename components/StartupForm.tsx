@@ -162,7 +162,7 @@ const StartupForm = () => {
           minLength={10}
           maxLength={20000}
           required
-          className="startup-form_textarea font-mono !text-base"
+          className="startup-form_textarea font-mono text-base!"
           placeholder={"## The problem\nWhat are you solving?\n\n## Your approach\nHow does your idea help?"}
         />
         <p className="mt-2 text-sm text-black-300">Markdown supported. Use ## for headings, **bold**, and - for bullet points.</p>
